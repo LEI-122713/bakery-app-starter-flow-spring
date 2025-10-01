@@ -38,10 +38,16 @@ import com.vaadin.starter.bakery.ui.views.storefront.StorefrontView;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 
+/**
+ * Main application layout that provides the top navigation bar, menu tabs, and handles logout functionality.
+ * <p>
+ * Integrates a {@link ConfirmDialog} for confirmation actions and synchronizes the selected tab with the current view.
+ */
 public class MainView extends AppLayout {
 
 	@Autowired
 	private AccessAnnotationChecker accessChecker;
+
 	private final ConfirmDialog confirmDialog = new ConfirmDialog();
 	private Tabs menu;
 	private static final String LOGOUT_SUCCESS_URL = "/" + BakeryConst.PAGE_ROOT;
@@ -63,14 +69,14 @@ public class MainView extends AppLayout {
 			if (e.getSelectedTab() == null) {
 				return;
 			}
-			
+
 			e.getSelectedTab().getId().ifPresent(id -> {
 				if ("logout-tab".equals(id)) {
 					UI.getCurrent().getPage().setLocation(LOGOUT_SUCCESS_URL);
 					SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
 					logoutHandler.logout(
-						VaadinServletRequest.getCurrent().getHttpServletRequest(), null,
-					null);
+							VaadinServletRequest.getCurrent().getHttpServletRequest(), null,
+							null);
 				}
 			});
 		});

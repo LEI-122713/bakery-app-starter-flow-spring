@@ -13,6 +13,10 @@ import com.vaadin.starter.bakery.backend.data.entity.Product;
 import com.vaadin.starter.bakery.backend.data.entity.User;
 import com.vaadin.starter.bakery.backend.repositories.ProductRepository;
 
+/**
+ * Service layer for managing Product entities.
+ * Supports CRUD operations, filtered searches, and handles unique constraint violations gracefully.
+ */
 @Service
 public class ProductService implements FilterableCrudService<Product> {
 
@@ -43,6 +47,12 @@ public class ProductService implements FilterableCrudService<Product> {
 		}
 	}
 
+	/**
+	 * Returns all products in a pageable fashion.
+	 *
+	 * @param pageable pagination information
+	 * @return page of products
+	 */
 	public Page<Product> find(Pageable pageable) {
 		return productRepository.findBy(pageable);
 	}
@@ -57,6 +67,14 @@ public class ProductService implements FilterableCrudService<Product> {
 		return new Product();
 	}
 
+	/**
+	 * Saves a product and ensures unique name constraint.
+	 *
+	 * @param currentUser the current user
+	 * @param entity      the product to save
+	 * @return saved product
+	 * @throws UserFriendlyDataException if a product with the same name exists
+	 */
 	@Override
 	public Product save(User currentUser, Product entity) {
 		try {
@@ -65,7 +83,5 @@ public class ProductService implements FilterableCrudService<Product> {
 			throw new UserFriendlyDataException(
 					"There is already a product with that name. Please select a unique name for the product.");
 		}
-
 	}
-
 }

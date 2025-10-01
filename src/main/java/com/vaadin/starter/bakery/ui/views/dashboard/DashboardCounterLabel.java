@@ -9,6 +9,16 @@ import com.vaadin.flow.component.littemplate.LitTemplate;
 import com.vaadin.flow.component.template.Id;
 import com.vaadin.starter.bakery.ui.views.storefront.beans.OrdersCountData;
 
+/**
+ * DashboardCounterLabel is a LitTemplate component that displays a counter widget
+ * on the dashboard.
+ * <p>
+ * It contains a title, subtitle, and a numeric count, typically used to show
+ * summary statistics such as total orders, pending orders, or similar metrics.
+ * <p>
+ * The corresponding frontend template is defined in
+ * <code>dashboard-counter-label.js</code>.
+ */
 @Tag("dashboard-counter-label")
 @JsModule("./src/views/dashboard/dashboard-counter-label.js")
 public class DashboardCounterLabel extends LitTemplate {
@@ -22,6 +32,11 @@ public class DashboardCounterLabel extends LitTemplate {
 	@Id("count")
 	private Span count;
 
+	/**
+	 * Sets the data for the counter display.
+	 *
+	 * @param data an {@link OrdersCountData} object containing the title, subtitle, and count value
+	 */
 	public void setOrdersCountData(OrdersCountData data) {
 		title.setText(data.getTitle());
 		subtitle.setText(data.getSubtitle());

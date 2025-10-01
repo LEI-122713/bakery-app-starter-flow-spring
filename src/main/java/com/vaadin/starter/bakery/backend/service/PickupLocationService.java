@@ -13,8 +13,12 @@ import com.vaadin.starter.bakery.backend.data.entity.PickupLocation;
 import com.vaadin.starter.bakery.backend.data.entity.User;
 import com.vaadin.starter.bakery.backend.repositories.PickupLocationRepository;
 
+/**
+ * Service layer for managing PickupLocation entities.
+ * Supports CRUD operations and filtered searches.
+ */
 @Service
-public class PickupLocationService implements FilterableCrudService<PickupLocation>{
+public class PickupLocationService implements FilterableCrudService<PickupLocation> {
 
 	private final PickupLocationRepository pickupLocationRepository;
 
@@ -23,6 +27,13 @@ public class PickupLocationService implements FilterableCrudService<PickupLocati
 		this.pickupLocationRepository = pickupLocationRepository;
 	}
 
+	/**
+	 * Finds PickupLocations matching the given optional filter.
+	 *
+	 * @param filter   optional string to match against the name
+	 * @param pageable paging information
+	 * @return page of matching PickupLocations
+	 */
 	public Page<PickupLocation> findAnyMatching(Optional<String> filter, Pageable pageable) {
 		if (filter.isPresent()) {
 			String repositoryFilter = "%" + filter.get() + "%";
@@ -32,6 +43,12 @@ public class PickupLocationService implements FilterableCrudService<PickupLocati
 		}
 	}
 
+	/**
+	 * Counts PickupLocations matching the given optional filter.
+	 *
+	 * @param filter optional string to match against the name
+	 * @return count of matching PickupLocations
+	 */
 	public long countAnyMatching(Optional<String> filter) {
 		if (filter.isPresent()) {
 			String repositoryFilter = "%" + filter.get() + "%";
@@ -41,6 +58,11 @@ public class PickupLocationService implements FilterableCrudService<PickupLocati
 		}
 	}
 
+	/**
+	 * Returns a default PickupLocation (the first one in the repository).
+	 *
+	 * @return default PickupLocation
+	 */
 	public PickupLocation getDefault() {
 		return findAnyMatching(Optional.empty(), PageRequest.of(0, 1)).iterator().next();
 	}

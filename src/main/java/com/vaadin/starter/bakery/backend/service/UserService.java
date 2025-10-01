@@ -11,11 +11,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.vaadin.starter.bakery.backend.data.entity.User;
 import com.vaadin.starter.bakery.backend.repositories.UserRepository;
 
+/**
+ * Service layer for managing User entities.
+ * Supports filtered searches, CRUD operations, and enforces business rules like
+ * preventing modifications on locked users and disallowing self-deletion.
+ */
 @Service
 public class UserService implements FilterableCrudService<User> {
 
 	public static final String MODIFY_LOCKED_USER_NOT_PERMITTED = "User has been locked and cannot be modified or deleted";
 	private static final String DELETING_SELF_NOT_PERMITTED = "You cannot delete your own account";
+
 	private final UserRepository userRepository;
 
 	@Autowired
@@ -23,6 +29,10 @@ public class UserService implements FilterableCrudService<User> {
 		this.userRepository = userRepository;
 	}
 
+	/**
+	 * Searches users by email, first name, last name, or role if a filter is present.
+	 * Otherwise returns all users paginated.
+	 */
 	public Page<User> findAnyMatching(Optional<String> filter, Pageable pageable) {
 		if (filter.isPresent()) {
 			String repositoryFilter = "%" + filter.get() + "%";
@@ -50,6 +60,9 @@ public class UserService implements FilterableCrudService<User> {
 		return userRepository;
 	}
 
+	/**
+	 * Returns all users paginated.
+	 */
 	public Page<User> find(Pageable pageable) {
 		return getRepository().findBy(pageable);
 	}
@@ -84,5 +97,4 @@ public class UserService implements FilterableCrudService<User> {
 	public User createNew(User currentUser) {
 		return new User();
 	}
-
 }

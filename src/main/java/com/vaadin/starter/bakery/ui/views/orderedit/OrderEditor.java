@@ -49,6 +49,13 @@ import com.vaadin.starter.bakery.ui.utils.converters.LocalTimeConverter;
 import com.vaadin.starter.bakery.ui.views.storefront.events.ReviewEvent;
 import com.vaadin.starter.bakery.ui.views.storefront.events.ValueChangeEvent;
 
+/**
+ * Editor component for creating and editing {@link Order} entities.
+ * <p>
+ * Supports binding to fields such as status, due date/time, pickup location,
+ * customer information, and order items. Handles validation, change detection,
+ * and event propagation for review and cancel actions.
+ */
 @Tag("order-editor")
 @JsModule("./src/views/orderedit/order-editor.js")
 @SpringComponent
@@ -102,6 +109,13 @@ public class OrderEditor extends LitTemplate {
 
 	private final LocalTimeConverter localTimeConverter = new LocalTimeConverter();
 
+	/**
+	 * Constructs the OrderEditor component and initializes data providers,
+	 * item editors, bindings, validators, and event listeners.
+	 *
+	 * @param locationService the service for pickup locations
+	 * @param productService  the service for products
+	 */
 	@Autowired
 	public OrderEditor(PickupLocationService locationService, ProductService productService) {
 		DataProvider<PickupLocation, String> locationDataProvider = new CrudEntityDataProvider<>(locationService);
@@ -116,14 +130,10 @@ public class OrderEditor extends LitTemplate {
 		status.setItemLabelGenerator(createItemLabelGenerator(OrderState::getDisplayName));
 		status.setItems(DataProvider.ofItems(OrderState.values()));
 		status.addValueChangeListener(
-				e -> {
-					getElement().setProperty("status", DataProviderUtil.convertIfNotNull(e.getValue(), OrderState::name));
-				});
+				e -> getElement().setProperty("status", DataProviderUtil.convertIfNotNull(e.getValue(), OrderState::name)));
 		binder.forField(status)
 				.withValidator(new BeanValidator(Order.class, "state"))
-				.bind(Order::getState, (o, s) -> {
-					o.changeState(currentUser, s);
-				});
+				.bind(Order::getState, (o, s) -> o.changeState(currentUser, s));
 
 		dueDate.setRequired(true);
 		binder.bind(dueDate, "dueDate");
@@ -160,23 +170,46 @@ public class OrderEditor extends LitTemplate {
 		});
 	}
 
+	/**
+	 * Checks if any changes were made to the order or its items.
+	 *
+	 * @return true if changes exist, false otherwise
+	 */
 	public boolean hasChanges() {
 		return binder.hasChanges() || itemsEditor.hasChanges();
 	}
 
+	/**
+	 * Clears the editor, resetting all fields and items.
+	 */
 	public void clear() {
 		binder.readBean(null);
 		itemsEditor.setValue(null);
 	}
 
+	/**
+	 * Closes the editor and resets the total price.
+	 */
 	public void close() {
 		setTotalPrice(0);
 	}
 
+	/**
+	 * Writes the current editor values to the given order.
+	 *
+	 * @param order the order to write to
+	 * @throws ValidationException if validation fails
+	 */
 	public void write(Order order) throws ValidationException {
 		binder.writeBean(order);
 	}
 
+	/**
+	 * Reads an order into the editor, optionally treating it as new.
+	 *
+	 * @param order the order to read
+	 * @param isNew true if the order is new, false otherwise
+	 */
 	public void read(Order order, boolean isNew) {
 		binder.readBean(order);
 
@@ -191,6 +224,11 @@ public class OrderEditor extends LitTemplate {
 		review.setEnabled(false);
 	}
 
+	/**
+	 * Validates all fields and returns a stream of fields with errors.
+	 *
+	 * @return stream of fields with validation errors
+	 */
 	public Stream<HasValue<?, ?>> validate() {
 		Stream<HasValue<?, ?>> errorFields = binder.validate().getFieldValidationErrors().stream()
 				.map(BindingValidationStatus::getField);
@@ -198,10 +236,22 @@ public class OrderEditor extends LitTemplate {
 		return Stream.concat(errorFields, itemsEditor.validate());
 	}
 
+	/**
+	 * Adds a listener for review events.
+	 *
+	 * @param listener the listener
+	 * @return registration for the listener
+	 */
 	public Registration addReviewListener(ComponentEventListener<ReviewEvent> listener) {
 		return addListener(ReviewEvent.class, listener);
 	}
 
+	/**
+	 * Adds a listener for cancel events.
+	 *
+	 * @param listener the listener
+	 * @return registration for the listener
+	 */
 	public Registration addCancelListener(ComponentEventListener<CancelEvent> listener) {
 		return addListener(CancelEvent.class, listener);
 	}
@@ -210,6 +260,11 @@ public class OrderEditor extends LitTemplate {
 		getElement().getProperty("totalPrice", FormattingUtils.formatAsCurrency(totalPrice));
 	}
 
+	/**
+	 * Sets the current user performing the editing.
+	 *
+	 * @param currentUser the current user
+	 */
 	public void setCurrentUser(User currentUser) {
 		this.currentUser = currentUser;
 	}

@@ -6,10 +6,16 @@ import static com.vaadin.starter.bakery.ui.utils.FormattingUtils.WEEKDAY_FULLNAM
 import java.time.LocalDate;
 
 /**
- * Date converter specific for the way date is displayed in storefront.
+ * Converts a {@link LocalDate} into a {@link StorefrontDate} formatted for the storefront display.
  */
 public class StorefrontLocalDateConverter {
 
+	/**
+	 * Encodes a {@link LocalDate} into a {@link StorefrontDate} containing day, weekday, and full date strings.
+	 *
+	 * @param modelValue the LocalDate to encode
+	 * @return a StorefrontDate representing the given LocalDate, or null if the input is null
+	 */
 	public StorefrontDate encode(LocalDate modelValue) {
 		StorefrontDate result = null;
 		if (modelValue != null) {

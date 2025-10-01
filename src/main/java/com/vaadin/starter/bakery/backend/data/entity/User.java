@@ -11,7 +11,10 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.Objects;
 
-@Entity(name="UserInfo")
+/**
+ * Entity representing a user in the system with authentication and role information.
+ */
+@Entity(name = "UserInfo")
 public class User extends AbstractEntity {
 
 	@NotEmpty
@@ -38,12 +41,18 @@ public class User extends AbstractEntity {
 
 	private boolean locked = false;
 
+	/**
+	 * Ensures the email is stored in lowercase before persisting or updating.
+	 */
 	@PrePersist
 	@PreUpdate
-	private void prepareData(){
+	private void prepareData() {
 		this.email = email == null ? null : email.toLowerCase();
 	}
 
+	/**
+	 * Default constructor required for JPA and Spring beans.
+	 */
 	public User() {
 		// An empty constructor is needed for all beans
 	}
@@ -98,15 +107,9 @@ public class User extends AbstractEntity {
 
 	@Override
 	public boolean equals(Object o) {
-		if (this == o) {
-			return true;
-		}
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
-		if (!super.equals(o)) {
-			return false;
-		}
+		if (this == o) return true;
+		if (o == null || getClass() != o.getClass()) return false;
+		if (!super.equals(o)) return false;
 		User that = (User) o;
 		return locked == that.locked &&
 				Objects.equals(email, that.email) &&

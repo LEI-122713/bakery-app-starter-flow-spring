@@ -1,8 +1,4 @@
-/**
- *
- */
 package com.vaadin.starter.bakery.ui.views.orderedit;
-
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,8 +30,11 @@ import elemental.json.JsonArray;
 import elemental.json.JsonObject;
 
 /**
- * The component displaying a full (read-only) summary of an order, and a comment
- * field to add comments.
+ * Component for displaying a full, read-only summary of an order and
+ * providing functionality to add comments, edit, save, cancel, or navigate back.
+ * <p>
+ * Handles the conversion of order data to JSON for the frontend template and formats
+ * dates, times, and currency values for display.
  */
 @Tag("order-details")
 @JsModule("./src/views/orderedit/order-details.js")
@@ -69,6 +68,10 @@ public class OrderDetails extends LitTemplate {
 
 	private boolean isDirty;
 
+	/**
+	 * Constructs the OrderDetails component and sets up event listeners
+	 * for save, cancel, edit, and send comment actions.
+	 */
 	public OrderDetails() {
 		sendComment.addClickListener(e -> {
 			String message = commentField.getValue();
@@ -83,13 +86,19 @@ public class OrderDetails extends LitTemplate {
 		edit.addClickListener(e -> fireEvent(new EditEvent(this)));
 	}
 
+	/**
+	 * Displays the given order in the template and optionally marks it as in review mode.
+	 *
+	 * @param order  the order to display
+	 * @param review if true, enables review mode and marks the component as dirty
+	 */
 	public void display(Order order, boolean review) {
 		getElement().setProperty("review", review);
 		this.order = order;
 
 		JsonObject item = beanToJson(order);
 
-		// Include formatted values to the JsonObject
+		// Include formatted values
 		item.put("formattedDueDate", beanToJson(new StorefrontLocalDateConverter().encode(order.getDueDate())));
 		item.put("formattedDueTime", new LocalTimeConverter().encode(order.getDueTime()));
 		item.put("formattedTotalPrice", new CurrencyFormatter().encode(order.getTotalPrice()));
@@ -107,7 +116,7 @@ public class OrderDetails extends LitTemplate {
 			HistoryItem historyItem = order.getHistory().get(i);
 			itemHistory.put("formattedTimestamp", new LocalDateTimeConverter().encode(historyItem.getTimestamp()));
 		}
-		
+
 		getElement().setPropertyJson("item", item);
 
 		if (!review) {
@@ -116,7 +125,12 @@ public class OrderDetails extends LitTemplate {
 		this.isDirty = review;
 	}
 
-	// Workaround https://github.com/vaadin/flow/issues/13317
+	/**
+	 * Converts a Java bean to a JSON object using Jackson.
+	 *
+	 * @param bean the object to convert
+	 * @return the resulting JSON object, or null if conversion fails
+	 */
 	private JsonObject beanToJson(Object bean) {
 		try {
 			ObjectMapper objectMapper = new ObjectMapper();
@@ -128,10 +142,20 @@ public class OrderDetails extends LitTemplate {
 		return null;
 	}
 
+	/**
+	 * Returns whether the component is in a dirty state (review mode).
+	 *
+	 * @return true if dirty, false otherwise
+	 */
 	public boolean isDirty() {
 		return isDirty;
 	}
 
+	/**
+	 * Sets the dirty state of the component.
+	 *
+	 * @param isDirty true to mark as dirty, false otherwise
+	 */
 	public void setDirty(boolean isDirty) {
 		this.isDirty = isDirty;
 	}

@@ -47,6 +47,20 @@ import com.vaadin.starter.bakery.ui.utils.FormattingUtils;
 import com.vaadin.starter.bakery.ui.views.storefront.OrderCard;
 import com.vaadin.starter.bakery.ui.views.storefront.beans.OrdersCountDataWithChart;
 
+/**
+ * Dashboard view for displaying key bakery metrics, charts, and orders.
+ * <p>
+ * This view includes:
+ * <ul>
+ *     <li>Order counters for today, tomorrow, new, and not available orders</li>
+ *     <li>Charts for deliveries per month, per year, and product splits</li>
+ *     <li>Yearly sales chart</li>
+ *     <li>A grid of orders starting from today</li>
+ * </ul>
+ * <p>
+ * The view is accessible to all users ({@link PermitAll}) and uses {@link LitTemplate}
+ * for frontend rendering with the corresponding JavaScript module.
+ */
 @Tag("dashboard-view")
 @JsModule("./src/views/dashboard/dashboard-view.js")
 @Route(value = BakeryConst.PAGE_DASHBOARD, layout = MainView.class)
@@ -89,6 +103,12 @@ public class DashboardView extends LitTemplate {
 	@Id("todayCountChart")
 	private Chart todayCountChart;
 
+	/**
+	 * Constructs the dashboard view, initializing charts, counters, and the orders grid.
+	 *
+	 * @param orderService the service for order data
+	 * @param orderDataProvider the data provider for the orders grid
+	 */
 	@Autowired
 	public DashboardView(OrderService orderService, OrdersGridDataProvider orderDataProvider) {
 		this.orderService = orderService;
@@ -111,8 +131,9 @@ public class DashboardView extends LitTemplate {
 		measurePageLoadPerformance();
 	}
 
-	// This method is overridden to measure the page load performance and can be safely removed
-	// if there is no need for that.
+	/**
+	 * Measures page load performance by listening for chart load events.
+	 */
 	private void measurePageLoadPerformance() {
 		final int nTotal = 5; // the total number of charts on the page
 		AtomicInteger nLoaded = new AtomicInteger();
@@ -131,7 +152,6 @@ public class DashboardView extends LitTemplate {
 	}
 
 	private void initProductSplitMonthlyGraph(Map<Product, Integer> productDeliveries) {
-
 		LocalDate today = LocalDate.now();
 
 		Configuration conf = monthlyProductSplit.getConfiguration();
@@ -160,7 +180,6 @@ public class DashboardView extends LitTemplate {
 		newCount.setOrdersCountData(DashboardUtils.getNewOrdersCountData(deliveryStats, lastOrder));
 		tomorrowCount.setOrdersCountData(DashboardUtils.getTomorrowOrdersCountData(deliveryStats, orders.iterator()));
 	}
-
 
 	private void initTodayCountSolidgaugeChart(OrdersCountDataWithChart data) {
 		Configuration configuration = todayCountChart.getConfiguration();
