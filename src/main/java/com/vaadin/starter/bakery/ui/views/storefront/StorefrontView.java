@@ -36,6 +36,11 @@ import com.vaadin.starter.bakery.ui.views.orderedit.OrderEditor;
 import static com.vaadin.starter.bakery.ui.utils.BakeryConst.EDIT_SEGMENT;
 import static com.vaadin.starter.bakery.ui.utils.BakeryConst.ORDER_ID;
 
+/**
+ * The main Storefront view displaying a list of orders with search and filter functionality.
+ * <p>
+ * Integrates with {@link OrderPresenter} for CRUD operations, and manages dialogs for order editing and details.
+ */
 @Tag("storefront-view")
 @JsModule("./src/views/storefront/storefront-view.js")
 @Route(value = BakeryConst.PAGE_STOREFRONT_ORDER_TEMPLATE, layout = MainView.class)
@@ -99,6 +104,11 @@ public class StorefrontView extends LitTemplate
 		this.confirmation = confirmDialog;
 	}
 
+	/**
+	 * Opens or closes the main dialog.
+	 *
+	 * @param opened true to open, false to close
+	 */
 	void setOpened(boolean opened) {
 		dialog.setOpened(opened);
 	}
@@ -114,6 +124,9 @@ public class StorefrontView extends LitTemplate
 		}
 	}
 
+	/**
+	 * Navigates back to the main storefront view.
+	 */
 	void navigateToMainView() {
 		getUI().ifPresent(ui -> ui.navigate(BakeryConst.PAGE_STOREFRONT));
 	}
@@ -128,6 +141,11 @@ public class StorefrontView extends LitTemplate
 		orderEditor.write(entity);
 	}
 
+	/**
+	 * Validates the editor fields.
+	 *
+	 * @return a Stream of fields that need validation
+	 */
 	public Stream<HasValue<?, ?>> validate() {
 		return orderEditor.validate();
 	}
@@ -154,6 +172,11 @@ public class StorefrontView extends LitTemplate
 		orderEditor.clear();
 	}
 
+	/**
+	 * Sets visibility for dialog elements depending on editing mode.
+	 *
+	 * @param editing true to show the editor, false to show details
+	 */
 	void setDialogElementsVisibility(boolean editing) {
 		dialog.add(editing ? orderEditor : orderDetails);
 		orderEditor.setVisible(editing);

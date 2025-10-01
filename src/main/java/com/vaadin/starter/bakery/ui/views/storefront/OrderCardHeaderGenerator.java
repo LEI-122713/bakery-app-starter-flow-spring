@@ -12,13 +12,16 @@ import java.util.function.Predicate;
 import com.vaadin.starter.bakery.backend.data.entity.Order;
 import com.vaadin.starter.bakery.ui.views.storefront.beans.OrderCardHeader;
 
+/**
+ * Generates headers for order cards to group orders by date ranges such as Today, Yesterday, This Week, and Upcoming.
+ * <p>
+ * Maintains a chain of headers and assigns each order an appropriate header based on its due date.
+ */
 public class OrderCardHeaderGenerator {
 
 	private class HeaderWrapper {
 		private Predicate<LocalDate> matcher;
-
 		private OrderCardHeader header;
-
 		private Long selected;
 
 		public HeaderWrapper(Predicate<LocalDate> matcher, OrderCardHeader header) {
@@ -44,7 +47,6 @@ public class OrderCardHeaderGenerator {
 	}
 
 	private final DateTimeFormatter HEADER_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("EEE, MMM d");
-
 	private final Map<Long, OrderCardHeader> ordersWithHeaders = new HashMap<>();
 	private List<HeaderWrapper> headerChain = new ArrayList<>();
 
@@ -89,15 +91,31 @@ public class OrderCardHeaderGenerator {
 		return secondaryHeaderFor(start) + " - " + secondaryHeaderFor(end);
 	}
 
+	/**
+	 * Returns the header associated with the given order ID.
+	 *
+	 * @param id the order ID
+	 * @return the corresponding OrderCardHeader
+	 */
 	public OrderCardHeader get(Long id) {
 		return ordersWithHeaders.get(id);
 	}
 
+	/**
+	 * Resets the header chain based on whether previous headers should be shown.
+	 *
+	 * @param showPrevious whether to include previous headers
+	 */
 	public void resetHeaderChain(boolean showPrevious) {
 		this.headerChain = createHeaderChain(showPrevious);
 		ordersWithHeaders.clear();
 	}
 
+	/**
+	 * Processes a list of orders and assigns each an appropriate header based on due date.
+	 *
+	 * @param orders the list of orders to read
+	 */
 	public void ordersRead(List<Order> orders) {
 		Iterator<HeaderWrapper> headerIterator = headerChain.stream().filter(h -> h.getSelected() == null).iterator();
 		if (!headerIterator.hasNext()) {

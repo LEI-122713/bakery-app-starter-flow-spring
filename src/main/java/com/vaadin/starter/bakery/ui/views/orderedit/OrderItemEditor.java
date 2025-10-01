@@ -29,9 +29,17 @@ import com.vaadin.starter.bakery.ui.views.storefront.events.DeleteEvent;
 import com.vaadin.starter.bakery.ui.views.storefront.events.PriceChangeEvent;
 import com.vaadin.starter.bakery.ui.views.storefront.events.ProductChangeEvent;
 
+/**
+ * Editor component for a single {@link OrderItem}.
+ * <p>
+ * Allows selection of a product, input of quantity and comment, and displays
+ * the computed total price. Fires events for price changes, product changes,
+ * comment changes, and deletion.
+ */
 @Tag("order-item-editor")
 @JsModule("./src/views/orderedit/order-item-editor.js")
-public class OrderItemEditor extends LitTemplate implements HasValueAndElement<ComponentValueChangeEvent<OrderItemEditor,OrderItem>, OrderItem> {
+public class OrderItemEditor extends LitTemplate
+		implements HasValueAndElement<ComponentValueChangeEvent<OrderItemEditor, OrderItem>, OrderItem> {
 
 	@Id("products")
 	private ComboBox<Product> products;
@@ -49,18 +57,25 @@ public class OrderItemEditor extends LitTemplate implements HasValueAndElement<C
 	private TextField comment;
 
 	private int totalPrice;
-	
-    private final AbstractFieldSupport<OrderItemEditor,OrderItem> fieldSupport;
+
+	private final AbstractFieldSupport<OrderItemEditor, OrderItem> fieldSupport;
 
 	private BeanValidationBinder<OrderItem> binder = new BeanValidationBinder<>(OrderItem.class);
+
+	/**
+	 * Constructs the OrderItemEditor with the given product data provider.
+	 *
+	 * @param productDataProvider the data provider for available products
+	 */
 	public OrderItemEditor(DataProvider<Product, String> productDataProvider) {
-		this.fieldSupport =  new AbstractFieldSupport<>(this, null,
-				Objects::equals, c ->  {});
+		this.fieldSupport = new AbstractFieldSupport<>(this, null, Objects::equals, c -> {});
+
 		products.setItems(productDataProvider);
 		products.addValueChangeListener(e -> {
 			setPrice();
 			fireEvent(new ProductChangeEvent(this, e.getValue()));
 		});
+
 		amount.addValueChangeListener(e -> setPrice());
 		comment.addValueChangeListener(e -> fireEvent(new CommentChangeEvent(this, e.getValue())));
 
@@ -71,9 +86,10 @@ public class OrderItemEditor extends LitTemplate implements HasValueAndElement<C
 		products.setRequired(true);
 
 		delete.addClickListener(e -> fireEvent(new DeleteEvent(this)));
+
 		setPrice();
 	}
-	
+
 	private void setPrice() {
 		int oldValue = totalPrice;
 		Integer selectedAmount = amount.getValue();
@@ -104,8 +120,14 @@ public class OrderItemEditor extends LitTemplate implements HasValueAndElement<C
 		return fieldSupport.getValue();
 	}
 
+	/**
+	 * Validates the editor fields and returns any fields with validation errors.
+	 *
+	 * @return stream of invalid fields
+	 */
 	public Stream<HasValue<?, ?>> validate() {
-		return binder.validate().getFieldValidationErrors().stream().map(BindingValidationStatus::getField);
+		return binder.validate().getFieldValidationErrors().stream()
+				.map(BindingValidationStatus::getField);
 	}
 
 	public Registration addPriceChangeListener(ComponentEventListener<PriceChangeEvent> listener) {
@@ -129,5 +151,4 @@ public class OrderItemEditor extends LitTemplate implements HasValueAndElement<C
 			ValueChangeListener<? super ComponentValueChangeEvent<OrderItemEditor, OrderItem>> listener) {
 		return fieldSupport.addValueChangeListener(listener);
 	}
-
 }

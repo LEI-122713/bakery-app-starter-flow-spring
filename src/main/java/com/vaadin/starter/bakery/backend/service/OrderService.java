@@ -29,6 +29,10 @@ import com.vaadin.starter.bakery.backend.data.entity.Product;
 import com.vaadin.starter.bakery.backend.data.entity.User;
 import com.vaadin.starter.bakery.backend.repositories.OrderRepository;
 
+/**
+ * Service layer for handling all order-related operations.
+ * Includes saving, retrieving, filtering, dashboard statistics, and comments.
+ */
 @Service
 public class OrderService implements CrudService<Order> {
 
@@ -36,21 +40,16 @@ public class OrderService implements CrudService<Order> {
 
 	@Autowired
 	public OrderService(OrderRepository orderRepository) {
-		super();
 		this.orderRepository = orderRepository;
 	}
 
+	// States considered as "not available" for delivery today
 	private static final Set<OrderState> notAvailableStates = Collections.unmodifiableSet(
 			EnumSet.complementOf(EnumSet.of(OrderState.DELIVERED, OrderState.READY, OrderState.CANCELLED)));
 
 	@Transactional(rollbackOn = Exception.class)
 	public Order saveOrder(User currentUser, Long id, BiConsumer<User, Order> orderFiller) {
-		Order order;
-		if (id == null) {
-			order = new Order(currentUser);
-		} else {
-			order = load(id);
-		}
+		Order order = (id == null) ? new Order(currentUser) : load(id);
 		orderFiller.accept(currentUser, order);
 		return orderRepository.save(order);
 	}
@@ -67,7 +66,8 @@ public class OrderService implements CrudService<Order> {
 	}
 
 	public Page<Order> findAnyMatchingAfterDueDate(Optional<String> optionalFilter,
-			Optional<LocalDate> optionalFilterDate, Pageable pageable) {
+												   Optional<LocalDate> optionalFilterDate,
+												   Pageable pageable) {
 		if (optionalFilter.isPresent() && !optionalFilter.get().isEmpty()) {
 			if (optionalFilterDate.isPresent()) {
 				return orderRepository.findByCustomerFullNameContainingIgnoreCaseAndDueDateAfter(
@@ -83,7 +83,7 @@ public class OrderService implements CrudService<Order> {
 			}
 		}
 	}
-	
+
 	@Transactional
 	public List<OrderSummary> findAnyMatchingStartingToday() {
 		return orderRepository.findByDueDateGreaterThanEqual(LocalDate.now());
@@ -109,10 +109,8 @@ public class OrderService implements CrudService<Order> {
 		stats.setDueTomorrow((int) orderRepository.countByDueDate(today.plusDays(1)));
 		stats.setDeliveredToday((int) orderRepository.countByDueDateAndStateIn(today,
 				Collections.singleton(OrderState.DELIVERED)));
-
 		stats.setNotAvailableToday((int) orderRepository.countByDueDateAndStateIn(today, notAvailableStates));
 		stats.setNewOrders((int) orderRepository.countByState(OrderState.NEW));
-
 		return stats;
 	}
 
@@ -127,15 +125,12 @@ public class OrderService implements CrudService<Order> {
 		List<Object[]> sales = orderRepository.sumPerMonthLastThreeYears(OrderState.DELIVERED, year);
 
 		for (Object[] salesData : sales) {
-			// year, month, deliveries
 			int y = year - (int) salesData[0];
 			int m = (int) salesData[1] - 1;
 			if (y == 0 && m == month - 1) {
-				// skip current month as it contains incomplete data
-				continue;
+				continue; // skip current month as it contains incomplete data
 			}
-			long count = (long) salesData[2];
-			salesPerMonth[y][m] = count;
+			salesPerMonth[y][m] = (long) salesData[2];
 		}
 
 		LinkedHashMap<Product, Integer> productDeliveries = new LinkedHashMap<>();
@@ -160,11 +155,7 @@ public class OrderService implements CrudService<Order> {
 	}
 
 	private List<Number> flattenAndReplaceMissingWithNull(int length, List<Object[]> list) {
-		List<Number> counts = new ArrayList<>();
-		for (int i = 0; i < length; i++) {
-			counts.add(null);
-		}
-
+		List<Number> counts = new ArrayList<>(Collections.nCopies(length, null));
 		for (Object[] result : list) {
 			counts.set((Integer) result[0] - 1, (Number) result[1]);
 		}
@@ -184,5 +175,4 @@ public class OrderService implements CrudService<Order> {
 		order.setDueDate(LocalDate.now());
 		return order;
 	}
-
 }

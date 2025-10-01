@@ -27,16 +27,24 @@ import org.hibernate.annotations.BatchSize;
 
 import com.vaadin.starter.bakery.backend.data.OrderState;
 
+/**
+ * Entity representing an order, including customer, pickup location, items, history, and state.
+ * <p>
+ * Implements {@link OrderSummary} to provide summary details for UI purposes.
+ */
 @Entity(name = "OrderInfo") // "Order" is a reserved word
-@NamedEntityGraphs({@NamedEntityGraph(name = Order.ENTITY_GRAPTH_BRIEF, attributeNodes = {
-		@NamedAttributeNode("customer"),
-		@NamedAttributeNode("pickupLocation")
-}),@NamedEntityGraph(name = Order.ENTITY_GRAPTH_FULL, attributeNodes = {
-		@NamedAttributeNode("customer"),
-		@NamedAttributeNode("pickupLocation"),
-		@NamedAttributeNode("items"),
-		@NamedAttributeNode("history")
-})})
+@NamedEntityGraphs({
+		@NamedEntityGraph(name = Order.ENTITY_GRAPTH_BRIEF, attributeNodes = {
+				@NamedAttributeNode("customer"),
+				@NamedAttributeNode("pickupLocation")
+		}),
+		@NamedEntityGraph(name = Order.ENTITY_GRAPTH_FULL, attributeNodes = {
+				@NamedAttributeNode("customer"),
+				@NamedAttributeNode("pickupLocation"),
+				@NamedAttributeNode("items"),
+				@NamedAttributeNode("history")
+		})
+})
 @Table(indexes = @Index(columnList = "dueDate"))
 public class Order extends AbstractEntity implements OrderSummary {
 
@@ -64,15 +72,20 @@ public class Order extends AbstractEntity implements OrderSummary {
 	@NotEmpty
 	@Valid
 	private List<OrderItem> items;
+
 	@NotNull(message = "{bakery.status.required}")
 	private OrderState state;
-
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	@OrderColumn
 	@JoinColumn
 	private List<HistoryItem> history;
 
+	/**
+	 * Constructs a new Order for the given user.
+	 *
+	 * @param createdBy the user creating the order
+	 */
 	public Order(User createdBy) {
 		this.state = OrderState.NEW;
 		setCustomer(new Customer());
@@ -80,10 +93,19 @@ public class Order extends AbstractEntity implements OrderSummary {
 		this.items = new ArrayList<>();
 	}
 
+	/**
+	 * Default constructor required by JPA.
+	 */
 	Order() {
 		// Empty constructor is needed by Spring Data / JPA
 	}
 
+	/**
+	 * Adds a history item for this order.
+	 *
+	 * @param createdBy the user creating the history item
+	 * @param comment   the comment describing the action
+	 */
 	public void addHistoryItem(User createdBy, String comment) {
 		HistoryItem item = new HistoryItem(createdBy, comment);
 		item.setNewState(state);
@@ -151,6 +173,12 @@ public class Order extends AbstractEntity implements OrderSummary {
 		return state;
 	}
 
+	/**
+	 * Changes the state of the order and optionally creates a history item if the state changed.
+	 *
+	 * @param user  the user making the change
+	 * @param state the new order state
+	 */
 	public void changeState(User user, OrderState state) {
 		boolean createHistory = this.state != state && this.state != null && state != null;
 		this.state = state;
@@ -161,12 +189,18 @@ public class Order extends AbstractEntity implements OrderSummary {
 
 	@Override
 	public String toString() {
-		return "Order{" + "dueDate=" + dueDate + ", dueTime=" + dueTime + ", pickupLocation=" + pickupLocation
-				+ ", customer=" + customer + ", items=" + items + ", state=" + state + '}';
+		return "Order{" +
+				"dueDate=" + dueDate +
+				", dueTime=" + dueTime +
+				", pickupLocation=" + pickupLocation +
+				", customer=" + customer +
+				", items=" + items +
+				", state=" + state +
+				'}';
 	}
 
 	@Override
 	public Integer getTotalPrice() {
-		return items.stream().map(i -> i.getTotalPrice()).reduce(0, Integer::sum);
+		return items.stream().map(OrderItem::getTotalPrice).reduce(0, Integer::sum);
 	}
 }

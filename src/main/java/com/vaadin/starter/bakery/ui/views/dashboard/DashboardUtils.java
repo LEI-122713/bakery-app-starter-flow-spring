@@ -13,20 +13,33 @@ import com.vaadin.starter.bakery.backend.data.entity.OrderSummary;
 import com.vaadin.starter.bakery.ui.views.storefront.beans.OrdersCountData;
 import com.vaadin.starter.bakery.ui.views.storefront.beans.OrdersCountDataWithChart;
 
+/**
+ * Utility class providing methods for computing dashboard metrics related to orders.
+ * <p>
+ * Includes methods for generating {@link OrdersCountData} and {@link OrdersCountDataWithChart}
+ * for today's, tomorrow's, not available, and new orders, based on {@link DeliveryStats}
+ * and order details.
+ */
 public class DashboardUtils {
-
 
 	private static final String NEXT_DELIVERY_PATTERN = "Next Delivery %s";
 
+	/**
+	 * Creates an {@link OrdersCountDataWithChart} object representing today's remaining orders
+	 * and the next upcoming delivery.
+	 *
+	 * @param deliveryStats an object containing delivery statistics
+	 * @param ordersIterator an iterator over {@link OrderSummary} objects
+	 * @return a populated {@link OrdersCountDataWithChart} instance
+	 */
 	public static OrdersCountDataWithChart getTodaysOrdersCountData(DeliveryStats deliveryStats,
-			Iterator<OrderSummary> ordersIterator) {
+																	Iterator<OrderSummary> ordersIterator) {
 		OrdersCountDataWithChart ordersCountData = new OrdersCountDataWithChart("Remaining Today", null,
 				deliveryStats.getDueToday() - deliveryStats.getDeliveredToday(), deliveryStats.getDueToday());
 
 		LocalDate date = LocalDate.now();
 		LocalTime time = LocalTime.now();
 		while (ordersIterator.hasNext()) {
-
 			OrderSummary order = ordersIterator.next();
 			if (isOrderNextToDeliver(order, date, time)) {
 				if (order.getDueDate().isEqual(date))
@@ -37,7 +50,6 @@ public class DashboardUtils {
 
 				break;
 			}
-
 		}
 		return ordersCountData;
 	}
@@ -46,18 +58,30 @@ public class DashboardUtils {
 		// ready order starting from current time
 		return order.getState() == OrderState.READY
 				&& ((order.getDueDate().isEqual(nowDate) && order.getDueTime().isAfter(nowTime))
-						|| order.getDueDate().isAfter(nowDate));
+				|| order.getDueDate().isAfter(nowDate));
 	}
 
+	/**
+	 * Returns an {@link OrdersCountData} object for orders that are not available today.
+	 *
+	 * @param deliveryStats an object containing delivery statistics
+	 * @return a populated {@link OrdersCountData} instance
+	 */
 	public static OrdersCountData getNotAvailableOrdersCountData(DeliveryStats deliveryStats) {
 		OrdersCountData ordersCountData = new OrdersCountData("Not Available", "Delivery tomorrow",
 				deliveryStats.getNotAvailableToday());
-
 		return ordersCountData;
 	}
 
+	/**
+	 * Returns an {@link OrdersCountData} object representing tomorrow's orders and the first delivery time.
+	 *
+	 * @param deliveryStats an object containing delivery statistics
+	 * @param ordersIterator an iterator over {@link OrderSummary} objects
+	 * @return a populated {@link OrdersCountData} instance
+	 */
 	public static OrdersCountData getTomorrowOrdersCountData(DeliveryStats deliveryStats,
-			Iterator<OrderSummary> ordersIterator) {
+															 Iterator<OrderSummary> ordersIterator) {
 		OrdersCountData ordersCountData = new OrdersCountData("Tomorrow", null, deliveryStats.getDueTomorrow());
 
 		LocalDate date = LocalDate.now().plusDays(1);
@@ -85,6 +109,14 @@ public class DashboardUtils {
 		return ordersCountData;
 	}
 
+	/**
+	 * Returns an {@link OrdersCountData} object representing new orders
+	 * and a subtitle describing how recently the last order was added.
+	 *
+	 * @param deliveryStats an object containing delivery statistics
+	 * @param lastOrder the most recently added order
+	 * @return a populated {@link OrdersCountData} instance
+	 */
 	public static OrdersCountData getNewOrdersCountData(DeliveryStats deliveryStats, Order lastOrder) {
 		return new OrdersCountData("New", createSubtitle(lastOrder), deliveryStats.getNewOrders());
 	}
@@ -110,7 +142,7 @@ public class DashboardUtils {
 			return String.format(NEW_ORDERS_COUNT_SUBTITLE_PATTERN, value, "m");
 		}
 
-		// option if data contain orders from the future
+		// fallback if order is from the future
 		return "Last just added";
 	}
 }
